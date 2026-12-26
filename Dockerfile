@@ -1,6 +1,6 @@
 # Witter Writer: Go binary with the web UI embedded, plus ffmpeg.
 # Compile natively and cross-compile for the target, so an arm64 image does not build Go under emulation.
-FROM --platform=$BUILDPLATFORM golang:1.26-bookworm AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-bookworm AS build
 ARG TARGETOS
 ARG TARGETARCH
 WORKDIR /src
