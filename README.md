@@ -109,7 +109,6 @@ This is a single-user-machine tool. The user selector in the UI is **not authent
 
 ```sh
 go vet ./... && go test ./... -race
-node --test 'webtest/*.test.js'
 ```
 
 ## Known limits

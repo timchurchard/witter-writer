@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Witter Writer</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1><img class="logo" src="logo.png" alt="" width="32" height="32">Witter Writer <small>layered co-author</small></h1>
+  <label class="userpick">
+    <select id="user" aria-label="User">
+      <option>default</option>
+      <option>alice</option>
+      <option>bob</option>
+    </select>
+  </label>
+</header>
+
+<main class="layout">
+  <nav class="sidebar" aria-label="Documents">
+    <details id="tree-wrap" open>
+    <summary id="tree-summary">Documents</summary>
+    <div class="tree-actions">
+      <button type="button" id="add-doc">+ Document</button>
+      <button type="button" id="add-dir">+ Folder</button>
+    </div>
+    <form id="add-form" hidden>
+      <label id="add-label" for="add-path">Path</label>
+      <input id="add-path" type="text" autocomplete="off" spellcheck="false" maxlength="200">
+      <div class="add-buttons">
+        <button type="submit">Create</button>
+        <button type="button" id="add-cancel">Cancel</button>
+      </div>
+      <div id="add-error" class="warn" role="alert"></div>
+    </form>
+    <div id="tree"></div>
+    </details>
+  </nav>
+
+  <section class="center">
+    <div class="tabs" role="tablist">
+      <button id="tab-doc" role="tab" aria-selected="true">Document</button>
+      <button id="tab-layers" role="tab" aria-selected="false">Layers</button>
+      <span id="active-path" class="active-path"></span>
+    </div>
+    <div id="view-doc" class="view">
+      <section id="home" aria-label="Home" hidden>
+        <div class="home-tools"><button type="button" id="export-all">Export everything</button></div>
+        <div id="home-projects"></div>
+        <div id="home-timeline"></div>
+      </section>
+      <form id="editor" hidden>
+        <label for="editor-text">Edit the document text. Editorial notes are kept separately.</label>
+        <textarea id="editor-text" spellcheck="true"></textarea>
+        <div class="editor-buttons">
+          <button type="submit" id="editor-save" class="primary">Save</button>
+          <button type="button" id="editor-cancel">Cancel</button>
+          <button type="button" id="editor-delete" class="danger">Delete</button>
+          <button type="button" id="editor-sel" title="Select text in the editor first">Selection tools</button>
+          <span class="muted">Ctrl+Enter saves</span>
+        </div>
+        <div id="editor-status" role="status"></div>
+      </form>
+      <div class="doc-wrap">
+      <div id="doc-actions" class="doc-actions" hidden>
+        <button type="button" id="export-btn" title="Download this document as Word, EPUB, HTML, Markdown or text">Export</button>
+        <button type="button" id="read-btn" aria-pressed="false">Read aloud</button>
+        <button type="button" id="edit-btn">Edit</button>
+      </div>
+      <article id="doc"></article>
+      </div>
+    </div>
+    <div id="view-layers" class="view" hidden>
+      <div id="layers"></div>
+    </div>
+  </section>
+
+  <aside class="capture">
+    <h2>Capture</h2>
+    <div id="capture-prompt" class="capture-prompt" hidden>
+      <span class="label">Answering</span>
+      <span id="capture-prompt-text"></span>
+      <button type="button" id="capture-prompt-clear" aria-label="Stop answering this prompt">×</button>
+    </div>
+    <button id="rec" class="rec" aria-pressed="false">
+      <span class="dot"></span><span id="rec-label">Record</span>
+    </button>
+    <div id="rec-status" class="muted" role="status"></div>
+    <form id="text-form">
+      <textarea id="text" rows="3" placeholder="Type a note, prose or a question…"></textarea>
+      <button type="submit" id="send">Send</button>
+    </form>
+    <section id="questions" class="questions" aria-live="polite" hidden></section>
+    <h2 class="activity-h">Activity</h2>
+    <div id="feed" aria-live="polite"></div>
+  </aside>
+</main>
+<div id="sel-pop" class="sel-pop" role="dialog" aria-label="Selection tools" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

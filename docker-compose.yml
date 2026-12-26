@@ -1,0 +1,52 @@
+# Local speech services, optionally plus the app itself.
+#
+#   docker compose up -d --build                 # whisper + kokoro only
+#   go run ./cmd/server                          # app on the host (reads .env)
+#
+#   docker compose --profile app up -d --build   # everything in containers
+#
+# All published ports bind to 127.0.0.1: dev auth (X-User-ID) is an
+# unauthenticated stub and must not be reachable from a network.
+services:
+  whisper:
+    build: ./deploy/whisper
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-base.en}   # try small.en for better accuracy
+      WHISPER_LANG: ${WHISPER_LANG:-en}
+      WHISPER_THREADS: ${WHISPER_THREADS:-4}
+    volumes:
+      - whisper-models:/models
+    ports:
+      - "127.0.0.1:8081:8081"
+    restart: unless-stopped
+
+  kokoro:
+    # GPU variant: ghcr.io/remsky/kokoro-fastapi-gpu (needs the NVIDIA toolkit).
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:latest
+    ports:
+      - "127.0.0.1:8880:8880"
+    restart: unless-stopped
+
+  app:
+    profiles: ["app"]
+    build: .
+    env_file: .env
+    environment:               # these win over env_file
+      LISTEN_ADDR: 0.0.0.0:8080
+      # Dev auth (X-User-ID, user selector) refuses a non-loopback listen address.
+      # Inside the container it must listen on 0.0.0.0, and the only exposure is
+      # the host-loopback port mapping below, so the override is deliberate.
+      ALLOW_INSECURE_DEV: "1"
+      DATA_DIR: /data
+      WHISPER_URL: http://whisper:8081
+      KOKORO_URL: http://kokoro:8880/v1
+    depends_on: [whisper, kokoro]
+    volumes:
+      - app-data:/data
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+volumes:
+  whisper-models:
+  app-data:

@@ -1,0 +1,8 @@
+/data/
+.env
+/bin/
+__pycache__/
+
+# marketing site
+site/site.config
+site/dist/
