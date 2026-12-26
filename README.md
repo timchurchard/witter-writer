@@ -45,13 +45,26 @@ browser mic/text ─▶ /api/capture ─▶ layer 0 (ffmpeg → ogg) ─▶ Whis
 
 ## Quickstart
 
-You need Go 1.26 or newer, `ffmpeg`, Docker (for Whisper and Kokoro) and a language model (see below).
+You need:
+
+- [Go](https://go.dev/dl/) 1.26 or newer and [`ffmpeg`](https://ffmpeg.org/download.html).
+- [Docker](https://docs.docker.com/get-docker/), which runs the two speech services: [whisper.cpp](https://github.com/ggml-org/whisper.cpp) for speech to text and [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) for the spoken answers.
+- A language model, for example through [Ollama](https://ollama.com) (see below).
+
+An example, with Ollama already installed:
 
 ```sh
-cp .env.example .env            # then edit the LLM_* lines
-docker compose up -d --build    # whisper.cpp on :8081, Kokoro on :8880
-go run ./cmd/server             # the app on http://127.0.0.1:8080
+git clone https://github.com/timchurchard/witter-writer.git && cd witter-writer
+
+ollama pull mistral-nemo                      # or any chat model you prefer
+OLLAMA_CONTEXT_LENGTH=16384 ollama serve &    # skip if Ollama already runs as a service
+
+cp .env.example .env                          # defaults point at Ollama on localhost
+docker compose up -d --build                  # whisper.cpp on :8081, Kokoro on :8880
+go run ./cmd/server                           # the app on http://127.0.0.1:8080
 ```
+
+If your Ollama runs on another machine, set `LLM_BASE_URL=http://<host>:11434/v1` and `LLM_MODEL=<model name>` in `.env`.
 
 The first Whisper start downloads the `base.en` model (about 150 MB). Set `WHISPER_MODEL=small.en` for better accuracy.
 
@@ -63,6 +76,8 @@ The app talks to any server with an OpenAI-style `/v1/chat/completions` API.
 
 ### Ollama
 
+[Ollama](https://ollama.com) runs open models on your own machine. Pull a model with `ollama pull <name>` (see the [model library](https://ollama.com/library)), then point the app at it:
+
 ```env
 LLM_PROVIDER=ollama
 LLM_BASE_URL=http://localhost:11434/v1
@@ -70,7 +85,10 @@ LLM_API_KEY=ollama
 LLM_MODEL=mistral-nemo:latest
 ```
 
-Ollama's `/v1` endpoint cannot set the context window per request, and its default is small, so long chapters can be silently cut off. Start the server with `OLLAMA_CONTEXT_LENGTH=16384`. Prefer a general instruct model: coder models route prose poorly.
+- **Context window.** Ollama's `/v1` endpoint cannot set the context window per request, and its default is small, so long chapters can be silently cut off. Start the server with `OLLAMA_CONTEXT_LENGTH=16384`.
+- **Model choice.** Prefer a general instruct model: coder models route prose poorly.
+- **Reasoning models** (for example `gemma4`) think before they answer, which can make each capture take minutes. Add `LLM_EFFORT=none` to turn the thinking off, and raise `REQUEST_TIMEOUT_SEC` (default 60) if your hardware is slow.
+- **Speed.** Check that Ollama is using your GPU: `ollama ps` shows how much of the model is on `GPU` and how much on `CPU`. A model running mostly on the CPU can take several minutes for one capture. A smaller model, or a smaller quantisation, is usually the fix.
 
 ### LM Studio
 
@@ -94,6 +112,8 @@ Your recordings stay local, but the text of each capture and the chapter being w
 | `LISTEN_ADDR` | `127.0.0.1:8080` | Bind address. Keep it on loopback. |
 | `DATA_DIR` | `./data` | Where your notes, recordings and transcripts are stored. |
 | `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | Ollama on localhost | The language model. |
+| `LLM_EFFORT` | empty | `none`, `low`, `medium` or `high`. Use `none` to switch off thinking in reasoning models. |
+| `REQUEST_TIMEOUT_SEC` | `60` | Time limit for each API request. Raise it for slow models. |
 | `WHISPER_URL`, `WHISPER_MODE` | `http://localhost:8081`, `inference` | `inference` is whisper.cpp's `/inference`. `openai` is `/v1/audio/transcriptions`. |
 | `KOKORO_URL`, `KOKORO_VOICE`, `KOKORO_FORMAT` | `http://localhost:8880/v1`, `af_heart`, `mp3` | Text to speech (`mp3` or `opus`). |
 | `FFMPEG_BIN` | `ffmpeg` | The ffmpeg binary. |
