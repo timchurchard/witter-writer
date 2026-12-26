@@ -8,7 +8,7 @@ While you dictate chapter 5, that sentence becomes a note on chapter 1 and the r
 
 Website: <https://witterwriter.com>
 
-**Status:** early software. The code is being moved here from a private repository, so this README describes what the first release will contain. It runs entirely on your own machine. The hosted trial has ended, and there is no hosted service.
+**Status:** early software. It runs entirely on your own machine. The hosted trial has ended, and there is no hosted service.
 
 ## What it does
 
@@ -119,4 +119,8 @@ go vet ./... && go test ./... -race
 
 ## Licence
 
-To be added before the first release.
+Copyright (C) 2026 Timothy Churchard.
+
+Witter Writer is free software under the [GNU Affero General Public License, version 3](LICENSE) or, at your option, any later version. If you run a modified version as a service for other people, the AGPL requires you to offer them its source code.
+
+Contributions are welcome under the terms in [CONTRIBUTING.md](CONTRIBUTING.md).
